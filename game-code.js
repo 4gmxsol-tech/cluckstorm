@@ -4523,7 +4523,7 @@ function twistWaves(L) {
 
 /* ---------- levels ---------- */
 function W(foxes, drones, elites, maxAlive) {
-  return { foxes: foxes || 0, drones: drones || 0, elites: elites || 0, maxAlive: maxAlive || 3, foxSpeed: 0 };
+  return { foxes: foxes || 0, drones: drones || 0, elites: elites || 0, maxAlive: Math.min(maxAlive || 3, 6), foxSpeed: 0 };
 }
 
 function lv(n, name, arena, waves, tip, opts) {
@@ -4533,7 +4533,7 @@ function lv(n, name, arena, waves, tip, opts) {
     boss: !!opts.boss, bossHp: opts.bossHp || 1, mod: opts.mod || '',
     // the first twenty levels are the warm-up; past 20 the curve steps up so the back half bites
     hp: opts.hp || (1 + 0.055 * (n - 1) + (n > 20 ? 0.022 * (n - 20) : 0)),
-    dmg: opts.dmg || (1 + 0.032 * (n - 1) + (n > 20 ? 0.026 * (n - 20) : 0)),
+    dmg: opts.dmg || (1 + 0.032 * (n - 1) + (n > 20 ? 0.012 * (n - 20) : 0)),
     speed: opts.speed || (1 + 0.012 * (n - 1) + (n > 20 ? 0.010 * (n - 20) : 0))
   };
 }
