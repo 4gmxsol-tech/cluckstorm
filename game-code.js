@@ -24,7 +24,7 @@ var CONFIG = {
   elite: { health: 75, speed: 5.5, radius: 0.95, damagePlayer: 14, damageHen: 12, scale: 1.35 },
   drone: {
     health: 28, radius: 0.8, damage: 8, hoverHeight: 4.4, swoopHeight: 1.55,
-    zapSpeed: 11, chargeTime: 0.85, fireCooldown: 3.0, orbitRadius: 7.5, speed: 3.4
+    zapSpeed: 11, chargeTime: 0.85, fireCooldown: 4.2, orbitRadius: 7.5, speed: 3.4
   },
   boss: {
     health: 520, radius: 3.2, chargeSpeed: 20, chargeWindup: 1.15, stunTime: 2.5,
@@ -3742,6 +3742,11 @@ function startWave(index) {
   game.waveStateTimer = 0;
   game.state = 'PLAYING';
   game.waveClearTimer = 0;
+  if (index > 0 && player.alive && player.health < player.maxHealth) {
+    var _heal = Math.round(player.maxHealth * 0.25);
+    player.health = Math.min(player.maxHealth, player.health + _heal);
+    toast('+' + _heal + ' HEALTH');
+  }
   showBanner('WAVE ' + (index + 1) + ' OF ' + game.levelWaves.length, describeWave(w), 2.0);
   audio.sfxWave();
 }
@@ -4205,6 +4210,11 @@ function startBossIntro() {
   game.waveStateTimer = 3.6;
   game.waveLabel = 'BOSS';
   audio.sfxBossWarn();
+  if (player.alive && player.health < player.maxHealth) {
+    var _healB = Math.round(player.maxHealth * 0.25);
+    player.health = Math.min(player.maxHealth, player.health + _healB);
+    toast('+' + _healB + ' HEALTH');
+  }
   showBanner('WARNING', 'THE HARVESTER IS COMING.', 3.4);
   game.shake(0.5, 1.4);
 }
@@ -4512,7 +4522,7 @@ function twistWaves(L) {
     var w = L.waves[i];
     out.push({
       foxes: w.foxes + (m && m.foxes ? m.foxes : 0),
-      drones: w.drones + (m && m.drones ? m.drones : 0),
+      drones: Math.min(4, w.drones + (m && m.drones ? m.drones : 0)),
       elites: w.elites + (m && m.elites ? m.elites : 0),
       maxAlive: Math.min(6, w.maxAlive + (m && m.maxAlive ? m.maxAlive : 0)),
       foxSpeed: (m && m.speed) ? m.speed : w.foxSpeed
