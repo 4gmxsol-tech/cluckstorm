@@ -1,0 +1,11 @@
+{
+  "name": "CLUCKSTORM",
+  "short_name": "CLUCKSTORM",
+  "description": "Defend the flock. Twenty levels, four arenas, an endless run.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "portrait",
+  "background_color": "#2a1a12",
+  "theme_color": "#2a1a12"
+}
