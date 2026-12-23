@@ -2248,7 +2248,7 @@ function hurtHen(hen, amount, fromX, fromZ, game) {
   hen.health -= amount;
   audio.sfxHenPanic();
   burstFeathers(hen.x, 0.8, hen.z, 4, 2, _colWhite);
-  game.labels.spawn('-' + amount, hen.x, 1.4, hen.z);
+  game.labels.spawn('-' + Math.round(amount), hen.x, 1.4, hen.z);
   if (hen.health <= 0) {
     hen.health = 0;
     hen.dizzy = true;
@@ -3618,7 +3618,7 @@ var game = {
     this.comboTimer = CONFIG.combo.window;
     if (this.combo > this.highestCombo) this.highestCombo = this.combo;
     var labelY = isBoss ? 3.2 : 1.5;
-    this.labels.spawn(String(dmg), en.x, labelY, en.z, crit ? 'crit' : '');
+    this.labels.spawn(String(Math.round(dmg)), en.x, labelY, en.z, crit ? 'crit' : '');
     if (isBoss) {
       bossBarHit();
       this.shake(0.3, 0.15);
@@ -4142,7 +4142,7 @@ function collectPickup(pu) {
     var before = player.health;
     player.health = Math.min(player.maxHealth, player.health + CONFIG.egg.heal);
     var healed = Math.round(player.health - before);
-    if (healed > 0) game.labels.spawn('+' + healed, player.x, 2.0, player.z, 'heal');
+    if (healed > 0) game.labels.spawn('+' + Math.round(healed), player.x, 2.0, player.z, 'heal');
     audio.sfxEgg();
     burstSparks(pu.x, 0.8, pu.z, 8, 2.5, _colGold);
   }
