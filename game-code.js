@@ -4567,7 +4567,7 @@ var LEVELS = [
   lv(16, 'BLOOD MOON', 3, [W(9, 5, 2, 5), W(9, 4, 3, 6), W(8, 4, 3, 6)], 'Night on the farm. Nothing sleeps.', { mod: 'tank' }),
   lv(17, 'BONEYARD', 3, [W(8, 4, 3, 6), W(8, 5, 3, 6), W(7, 5, 3, 6)], 'They are not slowing down. Neither are you.', { mod: 'frenzy' }),
   lv(18, 'WOLF PACK', 3, [W(9, 4, 3, 6), W(8, 5, 3, 6), W(8, 5, 4, 6)], 'Four elites in the last wave. Circle wide.', { mod: 'swarm' }),
-  lv(19, 'NIGHT SIEGE', 3, [W(11, 5, 3, 6), W(10, 5, 4, 6), W(9, 6, 4, 6)], 'Everything the farm has, all at once.', { mod: 'tank' }),
+  lv(19, 'NIGHT SIEGE', 3, [W(9, 4, 3, 6), W(9, 5, 3, 6), W(8, 5, 4, 6)], 'Everything the farm has, all at once.', { mod: 'tank' }),
   lv(20, 'ASHES', 3, [W(10, 4, 3, 6), W(10, 5, 3, 7), W(9, 5, 4, 7)], 'The barn is gone. One last fight in the open.', { boss: 1, bossHp: 1.25, mod: 'boss' }),
 ];
 
