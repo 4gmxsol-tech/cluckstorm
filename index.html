@@ -410,7 +410,7 @@ body{position:fixed;inset:0;}
         <div class="wallet">
           <span class="coin"></span><b id="coinTitle">0</b>
           <span class="wsep">·</span>
-          <span id="progTitle">LEVEL 1 OF 20</span>
+          <span id="progTitle">LEVEL 1 OF 40</span>
         </div>
         <button class="btn" id="btnContinue">PLAY LEVEL 1</button>
         <button class="btn daily" id="btnDaily"><span>DAILY CHALLENGE</span><i id="dailyTag">SAME FIELD FOR EVERYONE</i></button>
@@ -625,8 +625,8 @@ body{position:fixed;inset:0;}
 </div>
 <div id="boot-err"></div>
 <script type="module">
-import * as THREE from "./three.module.js";
-import initGame from "./game-code.js";
+import * as THREE from "./three.module.js?v=41";
+import initGame from "./game-code.js?v=41";
 window.THREE = THREE;
 function fail(msg) { var e = document.getElementById("boot-err"); e.style.display = "flex"; e.textContent = msg; }
 try {
