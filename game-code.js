@@ -4514,7 +4514,7 @@ function twistWaves(L) {
       foxes: w.foxes + (m && m.foxes ? m.foxes : 0),
       drones: w.drones + (m && m.drones ? m.drones : 0),
       elites: w.elites + (m && m.elites ? m.elites : 0),
-      maxAlive: w.maxAlive + (m && m.maxAlive ? m.maxAlive : 0),
+      maxAlive: Math.min(6, w.maxAlive + (m && m.maxAlive ? m.maxAlive : 0)),
       foxSpeed: (m && m.speed) ? m.speed : w.foxSpeed
     });
   }
