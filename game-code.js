@@ -4568,28 +4568,7 @@ var LEVELS = [
   lv(17, 'BONEYARD', 3, [W(8, 4, 3, 6), W(8, 5, 3, 6), W(7, 5, 3, 6)], 'They are not slowing down. Neither are you.', { mod: 'frenzy' }),
   lv(18, 'WOLF PACK', 3, [W(9, 4, 3, 6), W(8, 5, 3, 6), W(8, 5, 4, 6)], 'Four elites in the last wave. Circle wide.', { mod: 'swarm' }),
   lv(19, 'NIGHT SIEGE', 3, [W(11, 5, 3, 6), W(10, 5, 4, 6), W(9, 6, 4, 6)], 'Everything the farm has, all at once.', { mod: 'tank' }),
-  lv(20, 'THE LAST HARVEST', 3, [W(9, 4, 3, 6), W(9, 5, 3, 6), W(8, 5, 4, 6)], 'One last fight. The flock is watching.', { boss: 1, bossHp: 1.7, mod: 'boss' }),
-  /* ---- the second half: the yard stops being a yard ---- */
-  lv(21, 'ASHES', 3, [W(10, 4, 3, 6), W(10, 5, 3, 7), W(9, 5, 4, 7)], 'The barn is gone. Fight in the open.', { mod: 'tank' }),
-  lv(22, 'THE LONG NIGHT', 3, [W(11, 5, 4, 7), W(10, 5, 4, 7), W(10, 6, 4, 8)], 'It does not get light again.', { mod: 'swarm' }),
-  lv(23, 'IRON FIELD', 3, [W(10, 6, 4, 7), W(11, 6, 4, 8), W(10, 6, 5, 8)], 'Drones and elites together. Watch above and beside you.', { mod: 'siege' }),
-  lv(24, 'THE IRON HARVESTER', 3, [W(10, 5, 4, 7), W(10, 6, 4, 8), W(9, 6, 5, 8)], 'It rebuilt itself out of the fence.', { boss: 1, bossHp: 1.8, mod: 'boss' }),
-  lv(25, 'COLD FRONT', 2, [W(11, 5, 4, 7), W(11, 6, 4, 8), W(10, 6, 5, 8)], 'Faster every wave. Do not stand still.', { mod: 'frenzy' }),
-  lv(26, 'TEETH IN THE DARK', 2, [W(12, 6, 4, 8), W(11, 6, 5, 8), W(11, 7, 5, 9)], 'You will hear them before you see them.', { mod: 'nightmare' }),
-  lv(27, 'THE GRIND', 2, [W(12, 6, 5, 8), W(12, 7, 5, 9), W(11, 7, 5, 9)], 'Thick hides. Long waves. Keep pecking.', { mod: 'tank' }),
-  lv(28, 'THE THUNDER HARVESTER MK II', 2, [W(11, 6, 5, 8), W(11, 7, 5, 9), W(10, 7, 6, 9)], 'It brought the storm with it.', { boss: 1, bossHp: 2.0, mod: 'boss' }),
-  lv(29, 'BLOOD TIDE', 3, [W(12, 7, 5, 9), W(12, 7, 6, 9), W(11, 8, 6, 9)], 'More of them than there is yard.', { mod: 'swarm' }),
-  lv(30, 'THE FURNACE', 3, [W(13, 7, 6, 9), W(12, 8, 6, 10), W(12, 8, 6, 10)], 'Everything is on fire. Keep moving.', { mod: 'siege' }),
-  lv(31, 'NO GROUND LEFT', 3, [W(13, 8, 6, 10), W(13, 8, 7, 10), W(12, 9, 7, 10)], 'There is nowhere to back up to.', { mod: 'nightmare' }),
-  lv(32, 'THE BLOOD HARVESTER MK II', 3, [W(12, 7, 6, 9), W(12, 8, 6, 10), W(11, 8, 7, 10)], 'It learned your rhythm.', { boss: 1, bossHp: 2.2, mod: 'boss' }),
-  lv(33, 'WINTER FENCE', 1, [W(13, 8, 7, 10), W(13, 9, 7, 10), W(12, 9, 8, 10)], 'Frozen ground, fast foxes.', { mod: 'frenzy' }),
-  lv(34, 'EVERY DOOR OPEN', 1, [W(14, 8, 7, 10), W(13, 9, 8, 10), W(13, 9, 8, 10)], 'They came in from all four sides.', { mod: 'siege' }),
-  lv(35, 'THE LAST COOP', 1, [W(14, 9, 8, 10), W(14, 9, 8, 10), W(13, 10, 9, 10)], 'The hens are behind you. Hold.', { mod: 'nightmare' }),
-  lv(36, 'THE STORM KING', 1, [W(13, 8, 7, 10), W(13, 9, 8, 10), W(12, 10, 9, 10)], 'The last thing the sky sends.', { boss: 1, bossHp: 2.4, mod: 'boss' }),
-  lv(37, 'ASHES TO ASHES', 3, [W(15, 10, 8, 10), W(14, 10, 9, 10), W(14, 11, 9, 10)], 'Nothing left to save but the flock.', { mod: 'tank' }),
-  lv(38, 'THE FIELD OF TEETH', 3, [W(15, 10, 9, 10), W(15, 11, 9, 10), W(14, 11, 10, 10)], 'They do not stop. Neither do you.', { mod: 'swarm' }),
-  lv(39, 'NOTHING LEFT', 3, [W(16, 11, 10, 10), W(15, 11, 10, 10), W(15, 12, 10, 10)], 'One rooster against the whole night.', { mod: 'nightmare' }),
-  lv(40, 'THE LAST HARVEST', 3, [W(14, 10, 9, 10), W(15, 11, 10, 10), W(14, 12, 11, 10)], 'The end of the campaign. Everything it has left.', { boss: 1, bossHp: 2.8, mod: 'boss' })
+  lv(20, 'ASHES', 3, [W(10, 4, 3, 6), W(10, 5, 3, 7), W(9, 5, 4, 7)], 'The barn is gone. One last fight in the open.', { boss: 1, bossHp: 1.25, mod: 'boss' }),
 ];
 
 var BOSS_TITLES = {
@@ -5512,7 +5491,7 @@ function drawShareCard() {
     g.fillStyle = '#ffd23d';
     g.font = '900 62px system-ui, -apple-system, Segoe UI, sans-serif';
     g.fillText('CLUCKSTORM', 56, 100);
-    fitText(g, 'Forty levels · four arenas · nine roosters · endless', 56, 152, 788, 28, '800', '#fff4dd');
+    fitText(g, 'Twenty levels · four arenas · nine roosters · endless', 56, 152, 788, 28, '800', '#fff4dd');
     fitText(g, 'Defend the flock. Peck the chaos.', 56, 232, 788, 46, '900', '#ff8a3d');
     fitText(g, 'One thumb. Play it in the browser.', 56, 284, 788, 26, '800', '#fff4dd');
     if (save.bestScore) {

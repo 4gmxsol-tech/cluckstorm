@@ -406,11 +406,11 @@ body{position:fixed;inset:0;}
     <div class="screen hidden" id="scr-title">
       <div class="panel">
         <h1 class="logo">CLUCK<br>STORM</h1>
-        <div class="tagline">40 levels. One furious rooster.</div>
+        <div class="tagline">20 levels. One furious rooster.</div>
         <div class="wallet">
           <span class="coin"></span><b id="coinTitle">0</b>
           <span class="wsep">·</span>
-          <span id="progTitle">LEVEL 1 OF 40</span>
+          <span id="progTitle">LEVEL 1 OF 20</span>
         </div>
         <button class="btn" id="btnContinue">PLAY LEVEL 1</button>
         <button class="btn daily" id="btnDaily"><span>DAILY CHALLENGE</span><i id="dailyTag">SAME FIELD FOR EVERYONE</i></button>
@@ -572,7 +572,7 @@ body{position:fixed;inset:0;}
       <div class="panel">
         <div class="kicker">CAMPAIGN COMPLETE</div>
         <h2 class="ptitle">THE FARM IS SAFE</h2>
-        <div class="psub">Forty levels. The Harvester is scrap.</div>
+        <div class="psub">Twenty levels. The Harvester is scrap.</div>
         <div class="stats" id="endStats"></div>
         <div class="endnote">The hens will cluck about this for years.</div>
         <button class="btn" id="btnEndAgain">PLAY AGAIN</button>
@@ -586,7 +586,7 @@ body{position:fixed;inset:0;}
     <div class="screen hidden" id="scr-howto">
       <div class="panel wide">
         <h2 class="ptitle">HOW TO PLAY</h2>
-        <div class="psub">Six hens. One rooster. Forty levels.</div>
+        <div class="psub">Six hens. One rooster. Twenty levels.</div>
         <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7v6h-2v5h-3v-5h-4v5H7v-5H5V9a7 7 0 0 1 7-7z"/></svg></div>
           <div class="tx"><b>MOVE</b><span>Drag the left half of the screen to steer.</span></div><div class="key">WASD / ARROWS</div></div>
         <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12l10-5v10z"/><path d="M14 9h4l3 3-3 3h-4z"/></svg></div>
@@ -600,7 +600,7 @@ body{position:fixed;inset:0;}
         <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg></div>
           <div class="tx"><b>COINS</b><span>Every fox, drone and boss drops coins. Spend them in the shop.</span></div><div class="key">EARN BY PLAYING</div></div>
         <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16v4H4zm0 6h16v6H4z"/></svg></div>
-          <div class="tx"><b>THE CAMPAIGN</b><span>Forty levels across four arenas. Every fourth level ends with the Harvester.</span></div><div class="key">40 LEVELS</div></div>
+          <div class="tx"><b>THE CAMPAIGN</b><span>Twenty levels across four arenas. The Harvester is waiting at six of them.</span></div><div class="key">20 LEVELS</div></div>
         <button class="btn" id="btnHowBack">BACK</button>
         <div class="hintline">P / ESC PAUSE &nbsp;·&nbsp; M MUTE</div>
       </div>
@@ -625,8 +625,8 @@ body{position:fixed;inset:0;}
 </div>
 <div id="boot-err"></div>
 <script type="module">
-import * as THREE from "./three.module.js?v=44";
-import initGame from "./game-code.js?v=44";
+import * as THREE from "./three.module.js?v=45";
+import initGame from "./game-code.js?v=45";
 window.THREE = THREE;
 function fail(msg) { var e = document.getElementById("boot-err"); e.style.display = "flex"; e.textContent = msg; }
 try {
