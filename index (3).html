@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="theme-color" content="#2a1a12">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<title>CLUCKSTORM</title>
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+html,body{margin:0;padding:0;height:100%;background:#2a1a12;overflow:hidden;overscroll-behavior:none;
+  -webkit-user-select:none;user-select:none;-webkit-tap-highlight-color:transparent;}
+body{position:fixed;inset:0;}
+.cluck-panel{position:absolute;inset:0;height:100%;width:100%;margin:0;border:0;border-radius:0;overflow:hidden;background:#2a1a12;}
+#boot-err{position:absolute;inset:0;display:none;align-items:center;justify-content:center;padding:24px;text-align:center;
+  color:#fff4e2;font:600 16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;}
+</style>
+</head>
+<body>
+<div class="cluck-panel cluck-root">
+<style id="cluck-style">
+.cluck-root{position:relative;width:100%;height:100%;overflow:hidden;background:#2a1a12;
+  border-radius:inherit;touch-action:none;overscroll-behavior:contain;
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Ubuntu,"Helvetica Neue",sans-serif;
+  color:#2a1a12;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;}
+.cluck-root #cluck-app{position:absolute;inset:0;overflow:hidden;}
+.cluck-root {
+  --cream:#fff4dd; --cream2:#ffe7bd; --red:#e0442f; --red-d:#a72a1c; --gold:#ffc93c;
+  --teal:#18b8a6; --ink:#2a1a12; --ink2:#4a3226; --purple:#6b4a8c;
+  --pad: max(10px, env(safe-area-inset-top));
+  --padb: max(10px, env(safe-area-inset-bottom));
+}
+.cluck-root * {box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+.cluck-root #cluck-app {position:absolute; inset:0; overflow:hidden;}
+.cluck-root canvas#c {position:absolute; inset:0; width:100%; height:100%; display:block; touch-action:none;}
+.cluck-root .hidden {display:none !important;}
+.cluck-root #labels {position:absolute; inset:0; pointer-events:none; overflow:hidden; z-index:6;}
+.cluck-root .dmg {position:absolute; font-weight:900; font-size:20px; color:#fff; text-shadow:0 2px 0 #a72a1c,0 0 8px rgba(0,0,0,.5);
+  transform:translate(-50%,-50%); will-change:transform,opacity; letter-spacing:.5px;}
+.cluck-root .dmg.heal {color:#9dffb0; text-shadow:0 2px 0 #146b2a,0 0 8px rgba(0,0,0,.5);}
+.cluck-root .dmg.crit {color:#ffe066; font-size:26px; text-shadow:0 3px 0 #a72a1c,0 0 10px rgba(0,0,0,.6);}
+.cluck-root /* HUD */
+#hud {position:absolute; inset:0; pointer-events:none; z-index:5;
+  padding: calc(var(--pad) + 2px) 10px 0 10px; display:flex; flex-direction:column; gap:6px;}
+.cluck-root .hud-top {display:flex; justify-content:space-between; align-items:flex-start; gap:8px;}
+.cluck-root .hud-left {flex:0 1 auto; width:min(52%,230px); min-width:120px; display:flex; flex-direction:column; gap:5px;}
+.cluck-root .hp-wrap {display:flex; flex-direction:column; gap:5px;}
+.cluck-root .hp-bar {position:relative; height:22px; border-radius:12px; background:rgba(42,26,18,.62);
+  border:2px solid #2a1a12; box-shadow:0 2px 0 rgba(0,0,0,.35); overflow:hidden;}
+.cluck-root .hp-fill {position:absolute; inset:0; width:100%; transform-origin:left center; border-radius:10px;
+  background:linear-gradient(180deg,#ff6b57,#e0442f 60%,#b32a1c); transition:transform .12s linear;}
+.cluck-root .hp-fill.low {background:linear-gradient(180deg,#ff4d3a,#c02010); animation:hpPulse .5s infinite alternate;}
+@keyframes hpPulse {from{filter:brightness(1)}to{filter:brightness(1.45)}}
+.cluck-root .hp-text {position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:12px; font-weight:900; color:#fff6e2; letter-spacing:1px; text-shadow:0 1px 2px rgba(0,0,0,.65);}
+.cluck-root .meter {position:relative; height:16px; border-radius:10px; background:rgba(42,26,18,.62);
+  border:2px solid #2a1a12; overflow:hidden; box-shadow:0 2px 0 rgba(0,0,0,.3);}
+.cluck-root .meter-fill {position:absolute; inset:0; width:100%; transform-origin:left center; transform:scaleX(0);
+  background:linear-gradient(180deg,#ffe066,#ffc93c 55%,#e8a400); border-radius:8px;}
+.cluck-root .meter.ready {border-color:#fff4dd; box-shadow:0 0 0 2px #ffc93c, 0 0 14px 2px rgba(255,201,60,.8); animation:readyPulse .7s infinite alternate;}
+@keyframes readyPulse {from{box-shadow:0 0 0 2px #ffc93c,0 0 10px 1px rgba(255,201,60,.6)}to{box-shadow:0 0 0 3px #fff4dd,0 0 20px 5px rgba(255,201,60,.95)}}
+.cluck-root .meter-label {position:absolute; inset:0; display:flex; align-items:center; justify-content:center;
+  font-size:9px; font-weight:900; letter-spacing:1.6px; color:#ffe9bd; opacity:.9; text-shadow:0 1px 2px rgba(0,0,0,.8);}
+.cluck-root .hud-right {display:flex; flex-direction:column; align-items:flex-end; gap:4px;}
+.cluck-root .topbtns {display:flex; gap:6px; pointer-events:auto;}
+.cluck-root .iconbtn {width:38px; height:38px; border-radius:12px; border:2px solid #2a1a12; background:var(--cream);
+  box-shadow:0 3px 0 #8a5a3a; display:flex; align-items:center; justify-content:center; padding:0; cursor:pointer;
+  transition:transform .06s;}
+.cluck-root .iconbtn:active {transform:translateY(3px); box-shadow:0 0 0 #8a5a3a;}
+.cluck-root .iconbtn svg {width:20px; height:20px; fill:#2a1a12;}
+.cluck-root .chip {background:rgba(42,26,18,.72); color:#fff4dd; border:2px solid #2a1a12; border-radius:12px;
+  padding:3px 10px; font-weight:900; font-size:15px; letter-spacing:.5px; box-shadow:0 2px 0 rgba(0,0,0,.35);
+  white-space:nowrap;}
+.cluck-root .chip.small {font-size:11px; padding:2px 8px; color:#ffd98a; letter-spacing:1.2px;}
+.cluck-root .hud-sub {display:flex; align-items:center; justify-content:space-between; gap:8px;}
+.cluck-root .hens {display:flex; gap:3px; background:rgba(42,26,18,.55); border:2px solid #2a1a12; border-radius:12px; padding:3px 7px;}
+.cluck-root .hens svg {width:16px; height:16px; display:block;}
+.cluck-root .hens svg path {fill:#ffe9bd;}
+.cluck-root .hens .dizzy svg path {fill:#6d5a52;}
+.cluck-root .hens .dizzy {opacity:.55;}
+.cluck-root .combo {font-weight:900; font-size:17px; color:#fff; padding:3px 10px; border-radius:12px;
+  background:linear-gradient(180deg,#ff8a3d,#e0442f); border:2px solid #2a1a12; box-shadow:0 3px 0 #8a2a1c;
+  letter-spacing:.5px; transform:rotate(-4deg);}
+.cluck-root .combo.pop {animation:comboPop .3s ease-out;}
+@keyframes comboPop {0%{transform:scale(1.5) rotate(6deg)}100%{transform:scale(1) rotate(-4deg)}}
+.cluck-root #bossbar {position:relative; left:auto; top:auto; transform:none; width:min(92%,460px); margin:3px auto 0;
+  pointer-events:none; text-align:center;}
+.cluck-root #bossbar .bname {font-size:12px; font-weight:900; letter-spacing:3px; color:#fff4dd; text-shadow:0 2px 0 #2a1a12; margin-bottom:3px;}
+.cluck-root #bossbar .bbar {position:relative; height:18px; border-radius:10px; background:rgba(20,10,6,.8); border:2px solid #2a1a12;
+  box-shadow:0 3px 0 rgba(0,0,0,.4); overflow:hidden;}
+.cluck-root #bossbar .bfill {position:absolute; inset:0; width:100%; transform-origin:left center;
+  background:linear-gradient(180deg,#9ad14b,#4e8c1e 60%,#2f5c10);}
+.cluck-root #bossbar.hit .bbar {animation:bossHit .22s;}
+@keyframes bossHit {0%,100%{filter:none}50%{filter:brightness(2.4) saturate(.4)}}
+.cluck-root #banner {position:absolute; left:0; right:0; top:34%; text-align:center; z-index:7; pointer-events:none;}
+.cluck-root #banner .bt {font-size:clamp(26px,9vw,52px); font-weight:900; letter-spacing:2px; color:#fff4dd;
+  text-shadow:0 4px 0 #a72a1c, 0 0 24px rgba(255,120,60,.8); animation:bannerIn .45s cubic-bezier(.2,1.6,.4,1);}
+.cluck-root #banner .bs {font-size:clamp(11px,3.4vw,16px); font-weight:800; letter-spacing:2px; color:#ffd98a;
+  text-shadow:0 2px 0 rgba(0,0,0,.6); margin-top:6px; animation:bannerIn .6s cubic-bezier(.2,1.6,.4,1);}
+@keyframes bannerIn {0%{transform:scale(.5); opacity:0}100%{transform:scale(1); opacity:1}}
+.cluck-root /* ---------- touch controls ---------- */
+#touch {position:absolute; inset:0; z-index:4; pointer-events:none;}
+.cluck-root #stickzone {position:absolute; left:0; bottom:0; width:58%; height:70%; pointer-events:auto; touch-action:none;
+  -webkit-user-select:none; user-select:none;}
+.cluck-root #stick {position:absolute; width:112px; height:112px; margin:-56px 0 0 -56px; border-radius:50%;
+  background:radial-gradient(circle at 50% 50%, rgba(255,244,221,.22), rgba(255,244,221,.08));
+  border:3px solid rgba(255,244,221,.55); box-shadow:0 0 0 6px rgba(42,26,18,.18); opacity:0; transition:opacity .12s;}
+.cluck-root #stick.on {opacity:1;}
+.cluck-root #knob {position:absolute; left:50%; top:50%; width:54px; height:54px; margin:-27px 0 0 -27px; border-radius:50%;
+  background:radial-gradient(circle at 40% 35%, #fff4dd, #e8c48c); border:3px solid #2a1a12; box-shadow:0 3px 0 rgba(0,0,0,.35);}
+.cluck-root #buttons {position:absolute; right:10px; bottom:calc(var(--padb) + 4px); width:min(48%,210px); aspect-ratio:1/1;
+  pointer-events:none; display:grid; grid-template-columns:1fr 1fr; grid-template-rows:1fr 1fr; gap:8px;}
+.cluck-root .tbtn {pointer-events:auto; border-radius:50%; border:3px solid #2a1a12; color:#fff4dd; font-weight:900;
+  font-size:12px; letter-spacing:1px; display:flex; flex-direction:column; align-items:center; justify-content:center;
+  gap:2px; cursor:pointer; padding:0; touch-action:none; transition:transform .07s, box-shadow .07s;
+  text-shadow:0 2px 0 rgba(0,0,0,.35); min-width:56px; min-height:56px;}
+.cluck-root .tbtn svg {width:22px; height:22px; fill:#fff4dd;}
+.cluck-root .tbtn:active, .cluck-root .tbtn.down {transform:translateY(4px) scale(.97);}
+.cluck-root #bPeck {grid-column:2; grid-row:2; background:linear-gradient(180deg,#ff8a3d,#d8432c); box-shadow:0 5px 0 #8a2a1c;}
+.cluck-root #bPeck:active, .cluck-root #bPeck.down {box-shadow:0 1px 0 #8a2a1c;}
+.cluck-root #bFlap {grid-column:2; grid-row:1; background:linear-gradient(180deg,#3fd3c0,#128e80); box-shadow:0 5px 0 #0a5f56;}
+.cluck-root #bFlap:active, .cluck-root #bFlap.down {box-shadow:0 1px 0 #0a5f56;}
+.cluck-root #bCorn {grid-column:1; grid-row:2; background:linear-gradient(180deg,#8d8d8d,#5f5f5f); box-shadow:0 5px 0 #3a3a3a; opacity:.75;}
+.cluck-root #bCorn.ready {background:linear-gradient(180deg,#ffe066,#f0a800); color:#2a1a12; opacity:1;
+  animation:cornGlow .8s infinite alternate; box-shadow:0 5px 0 #a06f00, 0 0 18px 4px rgba(255,201,60,.85);}
+.cluck-root #bCorn.ready svg {fill:#2a1a12;}
+@keyframes cornGlow {from{filter:brightness(1)}to{filter:brightness(1.25)}}
+.cluck-root /* ---------- screens ---------- */
+#screens {position:absolute; inset:0; z-index:8; display:flex; align-items:center; justify-content:center; padding:14px;
+  pointer-events:none;}
+.cluck-root #scr-title {align-items:flex-end; padding-bottom:max(16px, env(safe-area-inset-bottom));}
+.cluck-root #scr-title .panel {max-width:min(100%,380px);}
+.cluck-root .screen {position:absolute; inset:0; display:flex; align-items:center; justify-content:center; padding:14px; pointer-events:auto;
+  background:radial-gradient(circle at 50% 40%, rgba(42,26,18,.28), rgba(20,10,6,.66));}
+.cluck-root .panel {width:min(100%,400px); max-height:100%; overflow:auto; border-radius:22px; padding:16px 16px 18px;
+  background:linear-gradient(180deg,#fff8e9,#ffe9c4); border:4px solid #2a1a12;
+  box-shadow:0 10px 0 #8a5a3a, 0 18px 34px rgba(0,0,0,.45); animation:panelIn .35s cubic-bezier(.2,1.5,.4,1);}
+@keyframes panelIn {0%{transform:translateY(18px) scale(.94); opacity:0}100%{transform:none; opacity:1}}
+.cluck-root .panel.wide {width:min(100%,460px);}
+.cluck-root h1.logo {margin:2px 0 0; font-size:clamp(34px,13vw,58px); line-height:.92; font-weight:900; letter-spacing:-1.5px;
+  text-align:center; color:#ffd34d;
+  text-shadow:0 3px 0 #e0442f, 0 6px 0 #a72a1c, 0 9px 0 #6d1a10, 0 14px 18px rgba(0,0,0,.4);
+  animation:logoBob 2.6s ease-in-out infinite;}
+@keyframes logoBob {0%,100%{transform:rotate(-1.6deg) translateY(0)}50%{transform:rotate(1.6deg) translateY(-4px)}}
+.cluck-root .tagline {text-align:center; font-weight:800; font-size:13px; letter-spacing:1.6px; color:#8a3a22; margin:10px 0 14px; text-transform:uppercase;}
+.cluck-root .btn {display:flex; align-items:center; justify-content:center; gap:8px; width:100%; min-height:56px;
+  border-radius:16px; border:3px solid #2a1a12; font-family:inherit; font-weight:900; font-size:19px;
+  letter-spacing:1.4px; color:#fff4dd; cursor:pointer; margin-top:10px; padding:0 14px;
+  background:linear-gradient(180deg,#ff8a3d,#d8432c); box-shadow:0 6px 0 #8a2a1c; transition:transform .07s, box-shadow .07s;
+  text-shadow:0 2px 0 rgba(0,0,0,.3);}
+.cluck-root .btn:active {transform:translateY(6px); box-shadow:0 0 0 #8a2a1c;}
+.cluck-root .btn.alt {background:linear-gradient(180deg,#57d8c6,#159a8b); box-shadow:0 6px 0 #0a5f56;}
+.cluck-root .btn.alt:active {box-shadow:0 0 0 #0a5f56;}
+.cluck-root .btn.ghost {background:linear-gradient(180deg,#fff4dd,#f0d7a8); color:#2a1a12; box-shadow:0 6px 0 #a8845a; text-shadow:none;}
+.cluck-root .btn.ghost:active {box-shadow:0 0 0 #a8845a;}
+.cluck-root .btn.small {min-height:46px; font-size:15px;}
+.cluck-root .row2 {display:grid; grid-template-columns:1fr 1fr; gap:10px;}
+.cluck-root .best {margin-top:12px; text-align:center; font-weight:900; font-size:12px; letter-spacing:2px; color:#8a3a22;}
+.cluck-root .best b {color:#d8432c; font-size:15px;}
+.cluck-root .htr {display:flex; align-items:center; gap:10px; padding:7px 0; border-bottom:2px dashed rgba(42,26,18,.18);}
+.cluck-root .htr:last-child {border-bottom:0;}
+.cluck-root .htr .ic {flex:0 0 34px; height:34px; border-radius:10px; background:#2a1a12; display:flex; align-items:center; justify-content:center;}
+.cluck-root .htr .ic svg {width:20px; height:20px; fill:#ffd34d;}
+.cluck-root .htr .tx {flex:1; min-width:0;}
+.cluck-root .htr .tx b {display:block; font-size:13px; letter-spacing:.6px; color:#2a1a12;}
+.cluck-root .htr .tx span {display:block; font-size:11px; color:#6d4a33; line-height:1.35;}
+.cluck-root .htr .key {font-size:10px; font-weight:900; letter-spacing:.5px; color:#8a3a22; text-align:right; max-width:88px; line-height:1.3;}
+.cluck-root h2.ptitle {margin:0 0 4px; font-size:clamp(20px,7vw,30px); font-weight:900; letter-spacing:-.5px; text-align:center;
+  color:#d8432c; text-shadow:0 2px 0 #ffd34d;}
+.cluck-root .psub {text-align:center; font-size:12px; font-weight:800; letter-spacing:1px; color:#8a3a22; margin:0 0 12px; text-transform:uppercase;}
+.cluck-root .stats {display:grid; grid-template-columns:1fr 1fr; gap:8px; margin:6px 0 4px;}
+.cluck-root .stat {background:rgba(42,26,18,.07); border:2px solid rgba(42,26,18,.16); border-radius:12px; padding:7px 9px;}
+.cluck-root .stat .k {font-size:9px; font-weight:900; letter-spacing:1.4px; color:#8a5a3a; text-transform:uppercase;}
+.cluck-root .stat .v {font-size:19px; font-weight:900; color:#2a1a12; letter-spacing:-.5px;}
+.cluck-root .reason {background:#ffe0d4; border:2px solid #d8432c; border-radius:12px; padding:9px 11px; font-size:12px;
+  font-weight:800; color:#a72a1c; text-align:center; margin:8px 0; letter-spacing:.3px;}
+.cluck-root .toggle {display:flex; align-items:center; justify-content:space-between; width:100%; min-height:48px; padding:0 12px;
+  border-radius:14px; border:3px solid #2a1a12; background:#fff4dd; font-family:inherit; font-weight:900; font-size:14px;
+  letter-spacing:1px; color:#2a1a12; cursor:pointer; margin-top:10px;}
+.cluck-root .toggle .st {color:#159a8b;}
+.cluck-root .toggle .st.off {color:#c02010;}
+.cluck-root .loadwrap {display:flex; flex-direction:column; align-items:center; gap:14px;}
+.cluck-root .feather {width:56px; height:56px; border-radius:50% 50% 50% 8px; background:linear-gradient(140deg,#fff4dd,#ffc93c);
+  border:3px solid #2a1a12; animation:spinFeather 1.4s linear infinite; box-shadow:0 4px 0 rgba(0,0,0,.3);}
+@keyframes spinFeather {0%{transform:rotate(0) scale(1)}50%{transform:rotate(180deg) scale(.9)}100%{transform:rotate(360deg) scale(1)}}
+.cluck-root .loadtext {font-weight:900; letter-spacing:2.4px; font-size:13px; color:#fff4dd; text-shadow:0 2px 0 #2a1a12;}
+.cluck-root .err {background:#ffe0d4; border:3px solid #a72a1c; border-radius:14px; padding:12px; font-size:13px; font-weight:700; color:#6d1a10; line-height:1.4;}
+.cluck-root .hintline {text-align:center; font-size:10px; font-weight:800; letter-spacing:1.2px; color:#8a5a3a; margin-top:10px;}
+@media (max-height:700px) {
+.cluck-root .panel {padding:12px 12px 14px; border-radius:18px;}
+.cluck-root .btn {min-height:48px; font-size:17px; margin-top:8px;}
+.cluck-root .btn.small {min-height:42px; font-size:14px;}
+.cluck-root h1.logo {font-size:clamp(30px,11vw,44px);}
+.cluck-root .tagline {margin:7px 0 9px; font-size:11px;}
+.cluck-root .htr {padding:5px 0;}
+
+
+}
+@media (max-height:560px) {
+.cluck-root h1.logo {font-size:clamp(26px,9vw,36px);}
+.cluck-root .tagline {margin:5px 0 6px;}
+.cluck-root .btn {margin-top:6px; min-height:44px;}
+
+
+}
+
+
+/* ---------- campaign: wallet, map, shop, level screens ---------- */
+.cluck-root .chiprow {display:flex;gap:4px;justify-content:flex-end;}
+.cluck-root .chip.coins {color:#ffd98a;display:flex;align-items:center;gap:3px;}
+.cluck-root .chip.coins:before {content:"";width:9px;height:9px;border-radius:50%;flex:0 0 9px;
+  background:radial-gradient(circle at 35% 30%,#fff2a8,#ffc93c 60%,#d68f00);border:1.5px solid #8a5a00;}
+.cluck-root .coin {width:13px;height:13px;border-radius:50%;display:inline-block;
+  background:radial-gradient(circle at 35% 30%,#fff2a8,#ffc93c 60%,#d68f00);border:2px solid #8a5a00;}
+.cluck-root .wallet {display:flex;align-items:center;justify-content:center;gap:5px;font-size:12px;
+  font-weight:900;letter-spacing:1.2px;color:#8a3a22;margin:4px 0 0;}
+.cluck-root .wallet b {color:#d8432c;font-size:14px;}
+.cluck-root .wallet .wsep {opacity:.45;}
+.cluck-root .wallet.small {margin:0;font-size:11px;}
+.cluck-root .kicker {text-align:center;font-size:9px;font-weight:900;letter-spacing:2.6px;color:#8a3a22;margin:0 0 2px;}
+.cluck-root .maphead {display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 6px;}
+.cluck-root .maphead .ptitle {margin:0;text-align:left;font-size:clamp(18px,6vw,24px);}
+.cluck-root .arenas {display:flex;flex-direction:column;gap:9px;}
+.cluck-root .arenablock {}
+.cluck-root .aname {font-size:9px;font-weight:900;letter-spacing:1.8px;color:#8a5a3a;margin:0 0 4px;}
+.cluck-root .lgrid {display:grid;grid-template-columns:repeat(5,1fr);gap:6px;}
+.cluck-root .lvbtn {position:relative;aspect-ratio:1/1;border-radius:12px;border:3px solid #2a1a12;
+  background:linear-gradient(180deg,#ffe9bd,#ffd08a);box-shadow:0 3px 0 #a8845a;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:2px;padding:0;cursor:pointer;font-family:inherit;min-height:0;}
+.cluck-root .lvbtn:active {transform:translateY(2px);box-shadow:0 1px 0 #a8845a;}
+.cluck-root .lvbtn .ln {font-size:16px;font-weight:900;color:#2a1a12;line-height:1;}
+.cluck-root .lvbtn .ls {font-size:8px;line-height:1;color:#cbb79c;letter-spacing:0;}
+.cluck-root .lvbtn .ls i {font-style:normal;}
+.cluck-root .lvbtn .ls i.on {color:#ffb400;}
+.cluck-root .lvbtn.locked {background:#e4d8c6;border-color:#8a7a66;box-shadow:0 3px 0 #a89a86;opacity:.8;cursor:default;}
+.cluck-root .lvbtn.locked:active {transform:none;box-shadow:0 3px 0 #a89a86;}
+.cluck-root .lvbtn .lk {display:flex;}
+.cluck-root .lvbtn .lk svg {width:13px;height:13px;fill:#8a7a66;}
+.cluck-root .lvbtn.boss {background:linear-gradient(180deg,#ff9a8a,#e0442f);}
+.cluck-root .lvbtn.boss .ln {color:#fff4dd;text-shadow:0 1px 0 #8a2a1c;}
+.cluck-root .lvbtn.boss .ls {color:#a72a1c;}
+.cluck-root .lvbtn.next {box-shadow:0 3px 0 #a8845a, 0 0 0 3px #ffc93c, 0 0 14px 2px rgba(255,201,60,.75);}
+.cluck-root .stars {text-align:center;font-size:30px;letter-spacing:7px;color:#d8c9b0;line-height:1;margin:0 0 6px;}
+.cluck-root .stars i {font-style:normal;}
+.cluck-root .stars i.on {color:#ffb400;text-shadow:0 2px 0 #8a5a00;}
+.cluck-root .coinrow {text-align:center;font-weight:900;font-size:16px;color:#d8432c;letter-spacing:1px;
+  margin:8px 0 0;text-shadow:0 1px 0 #ffd34d;}
+.cluck-root .coinrow.small {font-size:11px;color:#8a3a22;margin-top:6px;text-shadow:none;}
+.cluck-root .briefcard {background:rgba(42,26,18,.06);border:2px solid rgba(42,26,18,.16);border-radius:14px;
+  padding:5px 10px;margin:6px 0 9px;}
+.cluck-root .briefrow {display:flex;justify-content:space-between;align-items:center;padding:4px 0;font-size:10px;
+  font-weight:900;letter-spacing:1.1px;color:#8a5a3a;border-bottom:1px dashed rgba(42,26,18,.14);}
+.cluck-root .briefrow:last-child {border-bottom:0;}
+.cluck-root .briefrow b {color:#2a1a12;font-size:13px;}
+.cluck-root .briefrow b i {font-style:normal;color:#cbb79c;font-size:12px;}
+.cluck-root .briefrow b i.on {color:#ffb400;}
+.cluck-root .briefnote {font-size:11px;font-weight:700;color:#6d4a33;line-height:1.35;text-align:center;margin:0 0 2px;}
+.cluck-root .tabs {display:grid;grid-template-columns:1fr 1fr;gap:6px;margin:4px 0 6px;}
+.cluck-root .tab {min-height:38px;border-radius:12px;border:2px solid #2a1a12;background:#efe1c6;
+  font-family:inherit;font-weight:900;font-size:11px;letter-spacing:1px;color:#6d5a52;cursor:pointer;}
+.cluck-root .tab.on {background:linear-gradient(180deg,#ffd98a,#ffc93c);color:#2a1a12;box-shadow:0 3px 0 #a8845a;}
+.cluck-root .shoplist {display:flex;flex-direction:column;gap:7px;margin:2px 0 6px;}
+.cluck-root .shoprow {display:flex;align-items:center;gap:8px;padding:7px 8px;border-radius:14px;
+  border:2px solid rgba(42,26,18,.18);background:rgba(255,255,255,.5);}
+.cluck-root .shoprow.sel {background:#fff5d8;border-color:#ffc93c;box-shadow:inset 0 0 0 2px #ffc93c;}
+.cluck-root .shoprow.owned {background:#eef8e9;border-color:#7bbf6a;}
+.cluck-root .shoprow.cant {opacity:.62;}
+.cluck-root .sbird {flex:0 0 32px;height:32px;border-radius:50%;border:3px solid #2a1a12;
+  background:linear-gradient(150deg,var(--b1,#fff),var(--b2,#18b8a6));box-shadow:inset -3px -3px 0 rgba(0,0,0,.16);}
+.cluck-root .sinfo {flex:1;min-width:0;}
+.cluck-root .sinfo b {display:block;font-size:12.5px;letter-spacing:.6px;line-height:1.1;}
+.cluck-root .sinfo .tag {display:inline-block;font-size:7.5px;font-weight:900;letter-spacing:1px;color:#8a3a22;
+  background:#ffe7bd;border-radius:5px;padding:1px 4px;vertical-align:1px;}
+.cluck-root .sinfo small {display:block;font-size:9.5px;color:#6d4a33;line-height:1.3;margin-top:2px;}
+.cluck-root .sbtn {flex:0 0 auto;min-width:72px;min-height:40px;border-radius:11px;border:2px solid #2a1a12;
+  background:linear-gradient(180deg,#ff8a3d,#d8432c);color:#fff4dd;font-family:inherit;font-weight:900;
+  font-size:11px;letter-spacing:.6px;box-shadow:0 3px 0 #8a2a1c;cursor:pointer;padding:0 8px;}
+.cluck-root .sbtn:active {transform:translateY(3px);box-shadow:0 0 0 #8a2a1c;}
+.cluck-root .sbtn.ghost {background:linear-gradient(180deg,#fff4dd,#f0d7a8);color:#2a1a12;box-shadow:0 3px 0 #a8845a;}
+.cluck-root .sbtn.dim {background:#dcd2c2;color:#6d5a52;border-color:#6d5a52;box-shadow:0 3px 0 #a89a86;}
+.cluck-root .pips {display:flex;gap:3px;margin-top:4px;}
+.cluck-root .pips i {width:13px;height:7px;border-radius:3px;background:#ded2c0;border:1px solid #b0a08a;}
+.cluck-root .pips i.on {background:#ffc93c;border-color:#8a5a00;}
+.cluck-root .endnote {text-align:center;font-size:11px;font-weight:800;letter-spacing:.5px;color:#8a3a22;margin:8px 0 0;}
+.cluck-root #toast {position:absolute;left:50%;bottom:18%;transform:translateX(-50%);z-index:9;max-width:88%;
+  background:#2a1a12;color:#ffd98a;font-weight:900;font-size:11px;letter-spacing:1.2px;padding:8px 14px;
+  border-radius:12px;border:2px solid #ffc93c;pointer-events:none;text-align:center;}
+.cluck-root #screens .panel {overscroll-behavior:contain;}
+@media (max-height:620px) {
+.cluck-root .lvbtn .ln {font-size:14px;}
+.cluck-root .arenablock {margin-bottom:2px;}
+}
+
+/* shop: the list scrolls, the back button stays put */
+.cluck-root #scr-shop .panel {display:flex;flex-direction:column;}
+.cluck-root #scr-shop .maphead,
+.cluck-root #scr-shop .tabs,
+.cluck-root #scr-shop .btn {flex:0 0 auto;}
+.cluck-root #scr-shop .shoplist {flex:1 1 auto;min-height:0;overflow:auto;overscroll-behavior:contain;padding-right:2px;}
+.cluck-root .sbtn {display:flex;align-items:center;justify-content:center;gap:4px;}
+.cluck-root .sbtn .coin {width:11px;height:11px;border-width:1.5px;flex:0 0 11px;}
+.cluck-root .sstats {display:flex;flex-wrap:wrap;gap:3px 7px;margin-top:3px;}
+.cluck-root .sstats span {font-size:9px;font-weight:900;letter-spacing:.3px;color:#6d4a33;white-space:nowrap;}
+
+.cluck-root .row3 {display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;}
+.cluck-root .codecard {background:rgba(42,26,18,.07);border:2px solid rgba(42,26,18,.2);border-radius:14px;padding:8px 10px 10px;margin:6px 0 8px;}
+.cluck-root .codelabel {font-size:9px;font-weight:900;letter-spacing:1.6px;color:#8a5a3a;margin-bottom:4px;}
+.cluck-root .codefield {width:100%;border:2px solid #2a1a12;border-radius:10px;background:#fffaf0;color:#2a1a12;
+  font-family:ui-monospace,Menlo,Consolas,monospace;font-size:13px;font-weight:700;letter-spacing:.6px;
+  padding:9px 10px;text-align:center;-webkit-user-select:text;user-select:text;min-height:42px;}
+.cluck-root .codehint {font-size:10px;line-height:1.35;font-weight:700;color:#6d4a33;margin:0 0 8px;text-align:center;}
+.cluck-root .codestatus {font-size:10px;font-weight:900;letter-spacing:.6px;color:#159a8b;text-align:center;margin-top:6px;min-height:14px;}
+.cluck-root .codestatus.bad {color:#c02010;}
+
+.cluck-root /* ---------- daily challenge ---------- */
+#btnDaily {display:flex; flex-direction:column; gap:2px; align-items:center; justify-content:center; margin-top:8px;
+  background:linear-gradient(180deg,#7fd8ff,#2a7ad0); box-shadow:0 5px 0 #1a4a8a; color:#fff; }
+#btnDaily:active {box-shadow:0 1px 0 #1a4a8a;}
+#btnDaily i {font-style:normal; font-size:9px; letter-spacing:1.4px; opacity:.85; font-weight:800;}
+#btnEndless {display:flex; flex-direction:column; gap:2px; align-items:center; justify-content:center; margin-top:8px;
+  background:linear-gradient(180deg,#ffcf6a,#d0771c); box-shadow:0 5px 0 #8a4a0c; color:#fff; }
+#btnEndless:active {box-shadow:0 1px 0 #8a4a0c;}
+#btnEndless i {font-style:normal; font-size:9px; letter-spacing:1.4px; opacity:.85; font-weight:800;}
+.cluck-root .sharetext {height:214px; resize:none; line-height:1.45; font-size:12.5px; padding:10px 12px; text-align:left; letter-spacing:0;}
+.cluck-root .dailycode {margin-top:10px;}
+.cluck-root .dclabel {font-size:10px; font-weight:900; letter-spacing:1.4px; color:#8a5a3a; margin-bottom:4px;}
+.cluck-root .dcin {width:100%; box-sizing:border-box; border:3px solid #2a1a12; border-radius:12px; background:#fffdf5;
+  padding:10px; font-family:ui-monospace,Menlo,Consolas,monospace; font-size:13px; letter-spacing:1px; color:#2a1a12; text-align:center;}
+.cluck-root .dailycmp {margin-top:10px; font-size:13px; font-weight:800; color:#2a1a12; text-align:center; min-height:18px;}
+.cluck-root .dailycard {display:none; width:100%; border-radius:14px; margin-top:12px; border:3px solid #2a1a12;}
+.cluck-root .dailycard.on {display:block;}
+</style>
+<div id="cluck-app">
+  <canvas id="c"></canvas>
+  <div id="labels"></div>
+
+  <div id="hud" class="hidden">
+    <div class="hud-top">
+      <div class="hud-left">
+        <div class="hp-wrap">
+          <div class="hp-bar"><div class="hp-fill" id="hpFill"></div><span class="hp-text" id="hpText">100</span></div>
+          <div class="meter" id="meter"><div class="meter-fill" id="cornFill"></div><span class="meter-label" id="cornLabel">CORNSTORM</span></div>
+        </div>
+      </div>
+      <div class="hud-right">
+        <div class="topbtns">
+          <button class="iconbtn" id="btnPause" aria-label="Pause">
+            <svg viewBox="0 0 24 24"><rect x="6" y="4" width="4" height="16" rx="1.4"/><rect x="14" y="4" width="4" height="16" rx="1.4"/></svg>
+          </button>
+          <button class="iconbtn" id="btnMute" aria-label="Sound">
+            <svg viewBox="0 0 24 24" id="muteIcon"><path d="M4 9h3l4-4v14l-4-4H4z"/><path id="muteWave" d="M15.5 8.2a5 5 0 0 1 0 7.6l1.3 1.5a7 7 0 0 0 0-10.6z"/></svg>
+          </button>
+        </div>
+        <div class="chip" id="scoreChip">0</div>
+        <div class="chiprow">
+          <div class="chip small" id="waveChip">L1 · W1/1</div>
+          <div class="chip coins small" id="runCoins">+0</div>
+        </div>
+      </div>
+    </div>
+    <div class="hud-sub">
+      <div class="hens" id="hensRow"></div>
+      <div class="combo hidden" id="combo">x2 COMBO</div>
+    </div>
+    <div id="bossbar" class="hidden">
+      <div class="bname" id="bossName">THE HARVESTER</div>
+      <div class="bbar"><div class="bfill" id="bossFill"></div></div>
+    </div>
+  </div>
+
+  <div id="banner" class="hidden"></div>
+  <div id="toast" class="hidden"></div>
+
+  <div id="touch" class="hidden">
+    <div id="stickzone"><div id="stick"><div id="knob"></div></div></div>
+    <div id="buttons">
+      <button class="tbtn" id="bFlap" aria-label="Flap dash">
+        <svg viewBox="0 0 24 24"><path d="M3 14c4-6 10-7 16-4-3 1-5 3-6 6-2-2-4-2-6-1z"/><path d="M3 19h18v2H3z"/></svg>
+        FLAP
+      </button>
+      <button class="tbtn" id="bCorn" aria-label="Cornstorm">
+        <svg viewBox="0 0 24 24"><path d="M12 2c2 3 3 7 3 10s-1 7-3 10c-2-3-3-7-3-10s1-7 3-10z"/><path d="M9 8c-2 0-3 2-3 4s1 4 3 4z" opacity=".6"/><path d="M15 8c2 0 3 2 3 4s-1 4-3 4z" opacity=".6"/></svg>
+        STORM
+      </button>
+      <button class="tbtn" id="bPeck" aria-label="Peck">
+        <svg viewBox="0 0 24 24"><path d="M4 12l10-5v10z"/><path d="M14 9h4l3 3-3 3h-4z"/></svg>
+        PECK
+      </button>
+    </div>
+  </div>
+
+  <div id="screens">
+    <div class="screen" id="scr-loading">
+      <div class="loadwrap">
+        <div class="feather"></div>
+        <div class="loadtext">LOADING THE FARM...</div>
+        <div id="loadErr" class="hidden" style="max-width:340px">
+          <div class="err" id="loadErrMsg">Something went wrong.</div>
+          <button class="btn small" id="btnRetry">RETRY</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-title">
+      <div class="panel">
+        <h1 class="logo">CLUCK<br>STORM</h1>
+        <div class="tagline">40 levels. One furious rooster.</div>
+        <div class="wallet">
+          <span class="coin"></span><b id="coinTitle">0</b>
+          <span class="wsep">·</span>
+          <span id="progTitle">LEVEL 1 OF 20</span>
+        </div>
+        <button class="btn" id="btnContinue">PLAY LEVEL 1</button>
+        <button class="btn daily" id="btnDaily"><span>DAILY CHALLENGE</span><i id="dailyTag">SAME FIELD FOR EVERYONE</i></button>
+        <button class="btn endless" id="btnEndless"><span>ENDLESS</span><i>HOW LONG CAN YOU HOLD?</i></button>
+        <div class="row2">
+          <button class="btn ghost small" id="btnMap">LEVELS</button>
+          <button class="btn ghost small" id="btnShopTitle">SHOP</button>
+        </div>
+        <div class="row2">
+          <button class="btn ghost small" id="btnHow">HOW TO PLAY</button>
+          <button class="toggle" id="btnSoundTitle"><span>SOUND</span><span class="st" id="soundState">ON</span></button>
+        </div>
+        <button class="btn ghost small" id="btnShare">SHARE THIS GAME</button>
+        <div class="best">BEST SCORE <b id="bestTitle">0</b></div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-map">
+      <div class="panel wide">
+        <div class="maphead">
+          <h2 class="ptitle">LEVELS</h2>
+          <div class="wallet small"><span class="coin"></span><b id="coinMap">0</b></div>
+        </div>
+        <div class="arenas" id="mapGrid"></div>
+        <button class="btn" id="btnMapPlay">PLAY LEVEL 1</button>
+        <div class="row3">
+          <button class="btn ghost small" id="btnMapShop">SHOP</button>
+          <button class="btn ghost small" id="btnMapCode">CODE</button>
+          <button class="btn ghost small" id="btnMapBack">TITLE</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-brief">
+      <div class="panel">
+        <div class="kicker" id="briefArena">DAWN YARD</div>
+        <h2 class="ptitle" id="briefTitle">LEVEL 1</h2>
+        <div class="psub" id="briefName">FIRST FOX</div>
+        <div class="briefcard">
+          <div class="briefrow"><span>WAVES</span><b id="briefWaves">1</b></div>
+          <div class="briefrow"><span>BOSS</span><b id="briefBoss">NO</b></div>
+          <div class="briefrow"><span>TWIST</span><b id="briefMod">NONE</b></div>
+          <div class="briefrow"><span>YOUR STARS</span><b id="briefStars">-</b></div>
+          <div class="briefrow"><span>BEST SCORE</span><b id="briefBest">0</b></div>
+        </div>
+        <div class="briefnote" id="briefNote">Keep the hens on their feet.</div>
+        <button class="btn" id="btnStartLevel">START</button>
+        <div class="row2">
+          <button class="btn ghost small" id="btnBriefShop">SHOP</button>
+          <button class="btn ghost small" id="btnBriefBack">LEVELS</button>
+        </div>
+      </div>
+    </div>
+
+
+    <div class="screen hidden" id="scr-daily">
+      <div class="panel wide">
+        <div class="kicker" id="dailyKicker">DAILY CHALLENGE</div>
+        <h2 class="ptitle" id="dailyTitle">RUN OVER</h2>
+        <div class="psub" id="dailySub">Same field for everyone today.</div>
+        <div class="briefcard" id="dailyStats"></div>
+        <img class="dailycard" id="dailyCard" alt="Result card">
+        <div class="dailycode">
+          <div class="dclabel">YOUR SCORE CODE</div>
+          <input class="dcin" id="dailyOut" readonly value="">
+        </div>
+        <div class="dailycode">
+          <div class="dclabel">PASTE A FRIEND'S CODE</div>
+          <input class="dcin" id="dailyIn" placeholder="D1....">
+        </div>
+        <div class="dailycmp" id="dailyCmp"></div>
+        <button class="btn" id="btnDailyCopy">COPY MY CODE</button>
+        <div class="row2">
+          <button class="btn ghost small" id="btnDailyAgain">PLAY AGAIN</button>
+          <button class="btn ghost small" id="btnDailyBack">TITLE</button>
+        </div>
+        <div class="briefnote">The card above is your share image: long-press it to save. A code proves a score only as far as you trust the friend who sent it, since there is no server behind it.</div>
+      </div>
+    </div>
+    <div class="screen hidden" id="scr-share">
+      <div class="panel wide">
+        <div class="kicker">SHARE</div>
+        <h2 class="ptitle">POST THE FARM</h2>
+        <div class="psub">Long-press the card to save it, or copy the text below.</div>
+        <img class="dailycard on" id="shareCard" alt="CLUCKSTORM share card">
+        <div class="dailycode">
+          <div class="dclabel">READY TO POST</div>
+          <textarea class="dcin sharetext" id="shareText" rows="5" readonly></textarea>
+        </div>
+        <button class="btn" id="btnShareCopy">COPY THE TEXT</button>
+        <button class="btn ghost small" id="btnShareBack">TITLE</button>
+        <div class="briefnote">The card is a plain image; nothing is uploaded anywhere.</div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-clear">
+      <div class="panel">
+        <div class="stars" id="clearStars"></div>
+        <h2 class="ptitle">LEVEL CLEAR</h2>
+        <div class="psub" id="clearName">FIRST FOX</div>
+        <div class="stats" id="clearStats"></div>
+        <div class="coinrow" id="clearCoins">+0 COINS</div>
+        <button class="btn" id="btnNextLevel">NEXT LEVEL</button>
+        <div class="row2">
+          <button class="btn ghost small" id="btnReplay">REPLAY</button>
+          <button class="btn ghost small" id="btnClearShop">SHOP</button>
+        </div>
+        <button class="btn ghost small" id="btnClearMap">LEVELS</button>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-fail">
+      <div class="panel">
+        <h2 class="ptitle">THE FLOCK NEEDS YOU</h2>
+        <div class="psub" id="failName">LEVEL 1</div>
+        <div class="reason" id="failReason">The rooster fell.</div>
+        <div class="stats" id="failStats"></div>
+        <div class="coinrow small" id="failCoins">+0 COINS KEPT</div>
+        <button class="btn" id="btnRetryLevel">TRY AGAIN</button>
+        <div class="row2">
+          <button class="btn ghost small" id="btnFailShop">SHOP</button>
+          <button class="btn ghost small" id="btnFailMap">LEVELS</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-shop">
+      <div class="panel wide">
+        <div class="maphead">
+          <h2 class="ptitle">SHOP</h2>
+          <div class="wallet small"><span class="coin"></span><b id="coinShop">0</b></div>
+        </div>
+        <div class="tabs">
+          <button class="tab on" id="tabBirds">ROOSTERS</button>
+          <button class="tab" id="tabUps">UPGRADES</button>
+        </div>
+        <div class="shoplist" id="shopList"></div>
+        <button class="btn ghost small" id="btnShopBack">BACK</button>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-code">
+      <div class="panel">
+        <h2 class="ptitle">SAVE CODE</h2>
+        <div class="psub">Carry your campaign across</div>
+        <div class="codecard">
+          <div class="codelabel">YOUR CODE</div>
+          <input id="codeOut" class="codefield" readonly value="" aria-label="Your save code">
+        </div>
+        <div class="codehint">This page cannot store anything by itself. Long-press the code to copy it, then paste it back here to carry on.</div>
+        <input id="codeIn" class="codefield" placeholder="PASTE A CODE" autocomplete="off" autocapitalize="characters" spellcheck="false" aria-label="Paste a save code">
+        <button class="btn small" id="btnLoadCode">LOAD CODE</button>
+        <div class="codestatus" id="codeStatus"></div>
+        <button class="btn ghost small" id="btnCodeBack">BACK</button>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-end">
+      <div class="panel">
+        <div class="kicker">CAMPAIGN COMPLETE</div>
+        <h2 class="ptitle">THE FARM IS SAFE</h2>
+        <div class="psub">Forty levels. The Harvester is scrap.</div>
+        <div class="stats" id="endStats"></div>
+        <div class="endnote">The hens will cluck about this for years.</div>
+        <button class="btn" id="btnEndAgain">PLAY AGAIN</button>
+        <div class="row2">
+          <button class="btn ghost small" id="btnEndShop">SHOP</button>
+          <button class="btn ghost small" id="btnEndTitle">TITLE</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-howto">
+      <div class="panel wide">
+        <h2 class="ptitle">HOW TO PLAY</h2>
+        <div class="psub">Six hens. One rooster. Forty levels.</div>
+        <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2a7 7 0 0 1 7 7v6h-2v5h-3v-5h-4v5H7v-5H5V9a7 7 0 0 1 7-7z"/></svg></div>
+          <div class="tx"><b>MOVE</b><span>Drag the left half of the screen to steer.</span></div><div class="key">WASD / ARROWS</div></div>
+        <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 12l10-5v10z"/><path d="M14 9h4l3 3-3 3h-4z"/></svg></div>
+          <div class="tx"><b>PECK</b><span>Fast strike in front of you. Builds combos.</span></div><div class="key">J / CLICK</div></div>
+        <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M3 14c4-6 10-7 16-4-3 1-5 3-6 6-2-2-4-2-6-1z"/></svg></div>
+          <div class="tx"><b>FLAP DASH</b><span>Burst forward. You cannot be hurt mid-dash.</span></div><div class="key">SPACE / K</div></div>
+        <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2c2 3 3 7 3 10s-1 7-3 10c-2-3-3-7-3-10s1-7 3-10z"/></svg></div>
+          <div class="tx"><b>CORNSTORM</b><span>Grab corn to fill the meter, then blast everything nearby.</span></div><div class="key">L / E</div></div>
+        <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 3l2 5h5l-4 3.5L16.5 17 12 14l-4.5 3L9 11.5 5 8h5z"/></svg></div>
+          <div class="tx"><b>THE FLOCK</b><span>Keep hens on their feet. All six dizzy at once ends the level.</span></div><div class="key">PROTECT THEM</div></div>
+        <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M12 2l2.5 6.5L21 11l-6.5 2.5L12 20l-2.5-6.5L3 11l6.5-2.5z"/></svg></div>
+          <div class="tx"><b>COINS</b><span>Every fox, drone and boss drops coins. Spend them in the shop.</span></div><div class="key">EARN BY PLAYING</div></div>
+        <div class="htr"><div class="ic"><svg viewBox="0 0 24 24"><path d="M4 6h16v4H4zm0 6h16v6H4z"/></svg></div>
+          <div class="tx"><b>THE CAMPAIGN</b><span>Forty levels across four arenas. Every fourth level ends with the Harvester.</span></div><div class="key">40 LEVELS</div></div>
+        <button class="btn" id="btnHowBack">BACK</button>
+        <div class="hintline">P / ESC PAUSE &nbsp;·&nbsp; M MUTE</div>
+      </div>
+    </div>
+
+    <div class="screen hidden" id="scr-pause">
+      <div class="panel">
+        <h2 class="ptitle">PAUSED</h2>
+        <div class="psub" id="pauseSub">The flock can wait a moment</div>
+        <button class="btn" id="btnResume">RESUME</button>
+        <button class="btn ghost small" id="btnRestartPause">RESTART LEVEL</button>
+        <div class="row2">
+          <button class="btn ghost small" id="btnHowPause">HOW TO PLAY</button>
+          <button class="toggle" id="btnSoundPause"><span>SOUND</span><span class="st" id="soundState2">ON</span></button>
+        </div>
+        <button class="btn ghost small" id="btnQuit">QUIT TO LEVELS</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+</div>
+<div id="boot-err"></div>
+<script type="module">
+import * as THREE from "./three.module.js?v=40";
+import initGame from "./game-code.js?v=40";
+window.THREE = THREE;
+function fail(msg) { var e = document.getElementById("boot-err"); e.style.display = "flex"; e.textContent = msg; }
+try {
+  initGame(THREE);
+  if (typeof window.__cluckStart === "function") window.__cluckStart(); else fail("The farm could not start.");
+} catch (err) { fail("The farm could not start."); }
+</script>
+</body>
+</html>
