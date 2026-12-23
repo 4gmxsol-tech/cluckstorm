@@ -4495,7 +4495,9 @@ var MODS = {
   frenzy: { name: 'FOX FRENZY', blurb: 'Faster foxes, one more each wave.', foxes: 1, speed: 5.6 },
   tank:   { name: 'THICK HIDE', blurb: 'Enemies take longer to put down.', hp: 1.15 },
   gold:   { name: 'GOLD RUSH', blurb: 'Coins x1.3 on this level.', coins: 1.3 },
-  boss:   { name: 'HARDER HARVESTER', blurb: 'The boss comes in angrier.', bossHp: 1.25 }
+  boss:   { name: 'HARDER HARVESTER', blurb: 'The boss comes in angrier.', bossHp: 1.25 },
+  siege:  { name: 'SIEGE', blurb: 'Drones and elites on top of everything else.', drones: 2, elites: 1 },
+  nightmare: { name: 'NIGHTMARE', blurb: 'More foxes, faster, and they hit like a truck.', foxes: 3, speed: 6.2, hp: 1.12 }
 };
 
 function levelTwist(L) {
@@ -4529,9 +4531,10 @@ function lv(n, name, arena, waves, tip, opts) {
   return {
     n: n, name: name, arena: arena, waves: waves, tip: tip || '',
     boss: !!opts.boss, bossHp: opts.bossHp || 1, mod: opts.mod || '',
-    hp: opts.hp || (1 + 0.055 * (n - 1)),
-    dmg: opts.dmg || (1 + 0.032 * (n - 1)),
-    speed: opts.speed || (1 + 0.012 * (n - 1))
+    // the first twenty levels are the warm-up; past 20 the curve steps up so the back half bites
+    hp: opts.hp || (1 + 0.055 * (n - 1) + (n > 20 ? 0.022 * (n - 20) : 0)),
+    dmg: opts.dmg || (1 + 0.032 * (n - 1) + (n > 20 ? 0.026 * (n - 20) : 0)),
+    speed: opts.speed || (1 + 0.012 * (n - 1) + (n > 20 ? 0.010 * (n - 20) : 0))
   };
 }
 
@@ -4555,12 +4558,35 @@ var LEVELS = [
   lv(17, 'BONEYARD', 3, [W(8, 4, 3, 6), W(8, 5, 3, 6), W(7, 5, 3, 6)], 'They are not slowing down. Neither are you.', { mod: 'frenzy' }),
   lv(18, 'WOLF PACK', 3, [W(9, 4, 3, 6), W(8, 5, 3, 6), W(8, 5, 4, 6)], 'Four elites in the last wave. Circle wide.', { mod: 'swarm' }),
   lv(19, 'NIGHT SIEGE', 3, [W(11, 5, 3, 6), W(10, 5, 4, 6), W(9, 6, 4, 6)], 'Everything the farm has, all at once.', { mod: 'tank' }),
-  lv(20, 'THE LAST HARVEST', 3, [W(9, 4, 3, 6), W(9, 5, 3, 6), W(8, 5, 4, 6)], 'One last fight. The flock is watching.', { boss: 1, bossHp: 1.7, mod: 'boss' })
+  lv(20, 'THE LAST HARVEST', 3, [W(9, 4, 3, 6), W(9, 5, 3, 6), W(8, 5, 4, 6)], 'One last fight. The flock is watching.', { boss: 1, bossHp: 1.7, mod: 'boss' }),
+  /* ---- the second half: the yard stops being a yard ---- */
+  lv(21, 'ASHES', 3, [W(10, 4, 3, 6), W(10, 5, 3, 7), W(9, 5, 4, 7)], 'The barn is gone. Fight in the open.', { mod: 'tank' }),
+  lv(22, 'THE LONG NIGHT', 3, [W(11, 5, 4, 7), W(10, 5, 4, 7), W(10, 6, 4, 8)], 'It does not get light again.', { mod: 'swarm' }),
+  lv(23, 'IRON FIELD', 3, [W(10, 6, 4, 7), W(11, 6, 4, 8), W(10, 6, 5, 8)], 'Drones and elites together. Watch above and beside you.', { mod: 'siege' }),
+  lv(24, 'THE IRON HARVESTER', 3, [W(10, 5, 4, 7), W(10, 6, 4, 8), W(9, 6, 5, 8)], 'It rebuilt itself out of the fence.', { boss: 1, bossHp: 1.8, mod: 'boss' }),
+  lv(25, 'COLD FRONT', 2, [W(11, 5, 4, 7), W(11, 6, 4, 8), W(10, 6, 5, 8)], 'Faster every wave. Do not stand still.', { mod: 'frenzy' }),
+  lv(26, 'TEETH IN THE DARK', 2, [W(12, 6, 4, 8), W(11, 6, 5, 8), W(11, 7, 5, 9)], 'You will hear them before you see them.', { mod: 'nightmare' }),
+  lv(27, 'THE GRIND', 2, [W(12, 6, 5, 8), W(12, 7, 5, 9), W(11, 7, 5, 9)], 'Thick hides. Long waves. Keep pecking.', { mod: 'tank' }),
+  lv(28, 'THE THUNDER HARVESTER MK II', 2, [W(11, 6, 5, 8), W(11, 7, 5, 9), W(10, 7, 6, 9)], 'It brought the storm with it.', { boss: 1, bossHp: 2.0, mod: 'boss' }),
+  lv(29, 'BLOOD TIDE', 3, [W(12, 7, 5, 9), W(12, 7, 6, 9), W(11, 8, 6, 9)], 'More of them than there is yard.', { mod: 'swarm' }),
+  lv(30, 'THE FURNACE', 3, [W(13, 7, 6, 9), W(12, 8, 6, 10), W(12, 8, 6, 10)], 'Everything is on fire. Keep moving.', { mod: 'siege' }),
+  lv(31, 'NO GROUND LEFT', 3, [W(13, 8, 6, 10), W(13, 8, 7, 10), W(12, 9, 7, 10)], 'There is nowhere to back up to.', { mod: 'nightmare' }),
+  lv(32, 'THE BLOOD HARVESTER MK II', 3, [W(12, 7, 6, 9), W(12, 8, 6, 10), W(11, 8, 7, 10)], 'It learned your rhythm.', { boss: 1, bossHp: 2.2, mod: 'boss' }),
+  lv(33, 'WINTER FENCE', 1, [W(13, 8, 7, 10), W(13, 9, 7, 10), W(12, 9, 8, 10)], 'Frozen ground, fast foxes.', { mod: 'frenzy' }),
+  lv(34, 'EVERY DOOR OPEN', 1, [W(14, 8, 7, 10), W(13, 9, 8, 10), W(13, 9, 8, 10)], 'They came in from all four sides.', { mod: 'siege' }),
+  lv(35, 'THE LAST COOP', 1, [W(14, 9, 8, 10), W(14, 9, 8, 10), W(13, 10, 9, 10)], 'The hens are behind you. Hold.', { mod: 'nightmare' }),
+  lv(36, 'THE STORM KING', 1, [W(13, 8, 7, 10), W(13, 9, 8, 10), W(12, 10, 9, 10)], 'The last thing the sky sends.', { boss: 1, bossHp: 2.4, mod: 'boss' }),
+  lv(37, 'ASHES TO ASHES', 3, [W(15, 10, 8, 10), W(14, 10, 9, 10), W(14, 11, 9, 10)], 'Nothing left to save but the flock.', { mod: 'tank' }),
+  lv(38, 'THE FIELD OF TEETH', 3, [W(15, 10, 9, 10), W(15, 11, 9, 10), W(14, 11, 10, 10)], 'They do not stop. Neither do you.', { mod: 'swarm' }),
+  lv(39, 'NOTHING LEFT', 3, [W(16, 11, 10, 10), W(15, 11, 10, 10), W(15, 12, 10, 10)], 'One rooster against the whole night.', { mod: 'nightmare' }),
+  lv(40, 'THE LAST HARVEST', 3, [W(14, 10, 9, 10), W(15, 11, 10, 10), W(14, 12, 11, 10)], 'The end of the campaign. Everything it has left.', { boss: 1, bossHp: 2.8, mod: 'boss' })
 ];
 
 var BOSS_TITLES = {
   4: 'THE HARVESTER', 8: 'THE HARVESTER MK II', 12: 'THE THUNDER HARVESTER',
-  16: 'THE BLOOD HARVESTER', 20: 'THE FINAL HARVEST'
+  16: 'THE BLOOD HARVESTER', 20: 'THE FINAL HARVEST',
+  24: 'THE IRON HARVESTER', 28: 'THE THUNDER HARVESTER MK II',
+  32: 'THE BLOOD HARVESTER MK II', 36: 'THE STORM KING', 40: 'THE LAST HARVEST'
 };
 function bossTitle() { return BOSS_TITLES[currentLevel().n] || 'THE HARVESTER'; }
 
@@ -4820,14 +4846,15 @@ function openShop(tab, from) {
 var CODE_IDS = ['peck', 'health', 'wings', 'magnet', 'storm'];
 
 function encodeSave() {
-  var bits = 0, i;
-  for (i = 1; i <= LEVELS.length; i++) bits += (clamp(save.stars[i] || 0, 0, 3)) * Math.pow(4, i - 1);
+  // stars go out as one base-4 digit per level, highest level first: 40 levels no longer fit a double
+  var stars = '', i;
+  for (i = LEVELS.length; i >= 1; i--) stars += clamp(save.stars[i] || 0, 0, 3).toString(4);
   var mask = 0;
   for (i = 0; i < save.unlocked.length; i++) mask |= 1 << save.unlocked[i];
   var up = 0;
   for (i = 0; i < CODE_IDS.length; i++) up = up * 4 + clamp(save.up[CODE_IDS[i]] || 0, 0, 3);
-  return ('C2.' + Math.round(save.coins).toString(36) + '.' + clamp(save.maxLevel, 1, LEVELS.length).toString(36) +
-    '.' + save.char.toString(36) + '.' + mask.toString(36) + '.' + up.toString(36) + '.' + bits.toString(36) +
+  return ('C3.' + Math.round(save.coins).toString(36) + '.' + clamp(save.maxLevel, 1, LEVELS.length).toString(36) +
+    '.' + save.char.toString(36) + '.' + mask.toString(36) + '.' + up.toString(36) + '.' + stars +
     '.' + clamp(save.diff | 0, 0, DIFFS.length - 1).toString(36)).toUpperCase();
 }
 
@@ -4835,12 +4862,13 @@ function decodeSave(raw) {
   if (!raw) return null;
   var t = String(raw).toUpperCase().replace(/\s+/g, '');
   var p = t.split('.');
-  if ((p.length !== 7 && p.length !== 8) || (p[0] !== 'C1' && p[0] !== 'C2')) return null;
+  if ((p.length !== 7 && p.length !== 8) || (p[0] !== 'C1' && p[0] !== 'C2' && p[0] !== 'C3')) return null;
   if (p[0] === 'C1' && p.length !== 7) return null;
-  if (p[0] === 'C2' && p.length !== 8) return null;
+  if ((p[0] === 'C2' || p[0] === 'C3') && p.length !== 8) return null;
   var nums = [];
   for (var i = 1; i < p.length; i++) {
     if (!/^[0-9A-Z]+$/.test(p[i])) return null;
+    if (p[0] === 'C3' && i === 6) { nums.push(0); continue; }
     var v = parseInt(p[i], 36);
     if (!isFinite(v) || v < 0) return null;
     nums.push(v);
@@ -4859,9 +4887,17 @@ function decodeSave(raw) {
     out.up[CODE_IDS[u]] = rest % 4;
     rest = Math.floor(rest / 4);
   }
-  for (var n = 1; n <= LEVELS.length; n++) {
-    var st = Math.floor(bits / Math.pow(4, n - 1)) % 4;
-    if (st > 0) out.stars[n] = st;
+  if (p[0] === 'C3') {
+    var starsStr = p[6];
+    for (var n3 = 1; n3 <= LEVELS.length && n3 <= starsStr.length; n3++) {
+      var st3 = parseInt(starsStr.charAt(starsStr.length - n3), 4);
+      if (st3 > 0) out.stars[n3] = st3;
+    }
+  } else {
+    for (var n = 1; n <= LEVELS.length; n++) {
+      var st = Math.floor(bits / Math.pow(4, n - 1)) % 4;
+      if (st > 0) out.stars[n] = st;
+    }
   }
   return out;
 }
@@ -5466,7 +5502,7 @@ function drawShareCard() {
     g.fillStyle = '#ffd23d';
     g.font = '900 62px system-ui, -apple-system, Segoe UI, sans-serif';
     g.fillText('CLUCKSTORM', 56, 100);
-    fitText(g, 'Twenty levels · four arenas · nine roosters · endless', 56, 152, 788, 28, '800', '#fff4dd');
+    fitText(g, 'Forty levels · four arenas · nine roosters · endless', 56, 152, 788, 28, '800', '#fff4dd');
     fitText(g, 'Defend the flock. Peck the chaos.', 56, 232, 788, 46, '900', '#ff8a3d');
     fitText(g, 'One thumb. Play it in the browser.', 56, 284, 788, 26, '800', '#fff4dd');
     if (save.bestScore) {
